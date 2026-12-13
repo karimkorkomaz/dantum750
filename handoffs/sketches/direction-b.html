@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction B · Layout Blue (concept sketch)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400;62..125,600;62..125,800&family=Martian+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blue:#17306B;     /* layout fluid: page ground */
+    --blue-dk:#0E1A38;  /* deep dye, title block fill */
+    --scribe:#E6EAEE;   /* scratched-through bright steel: text + lines */
+    --scribe-dim:#A9B8D6; /* secondary text */
+    --brass:#E8B54A;    /* accent: punch marks, one callout, CTA */
+  }
+  *{box-sizing:border-box;margin:0}
+  body{background:var(--blue);color:var(--scribe);font-family:"Archivo",system-ui,sans-serif;font-stretch:100%;-webkit-font-smoothing:antialiased}
+  .mono{font-family:"Martian Mono",ui-monospace,monospace;font-size:11px;letter-spacing:.04em;text-transform:uppercase}
+  .sketch-note{position:fixed;right:16px;bottom:16px;z-index:9;background:var(--scribe);color:var(--blue-dk);padding:8px 12px;font-family:"Martian Mono",monospace;font-size:10px}
+
+  /* dye texture: uneven layout fluid brushed onto steel */
+  .dye{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.55}
+  main{position:relative;z-index:1}
+
+  header{display:flex;justify-content:space-between;align-items:center;padding:24px 48px}
+  header nav{display:flex;gap:28px}
+  header a{color:var(--scribe);text-decoration:none}
+  .cta{border:1.5px solid var(--brass);color:var(--brass)!important;padding:8px 14px}
+
+  /* HERO: a drawing sheet scratched into blue steel */
+  .sheet{position:relative;margin:0 48px;height:calc(100vh - 96px);min-height:700px}
+  .sheet > .frame{position:absolute;inset:0;border:1.2px solid var(--scribe);filter:url(#scratch)}
+  .hero-copy{position:absolute;left:56px;top:56px;max-width:560px}
+  .hero-copy h1{font-weight:800;font-stretch:72%;font-size:88px;line-height:.92;text-transform:uppercase;letter-spacing:-.005em}
+  .hero-copy p{margin-top:24px;font-size:19px;line-height:1.45;color:var(--scribe-dim);max-width:420px;font-stretch:100%}
+  .hero-copy p b{color:var(--scribe);font-weight:600}
+  .drawing{position:absolute;left:52%;top:40px;bottom:120px;width:42%}
+  .drawing svg{width:100%;height:100%}
+  .titleblock{position:absolute;right:24px;bottom:24px;display:grid;grid-template-columns:repeat(4,auto);border:1px solid var(--scribe);background:var(--blue-dk)}
+  .titleblock div{padding:8px 12px;border-right:1px solid var(--scribe);border-bottom:1px solid var(--scribe)}
+  .titleblock div:nth-child(4n){border-right:0}
+  .titleblock div:nth-last-child(-n+4){border-bottom:0}
+  .titleblock small{display:block;color:var(--scribe-dim);font-size:9px;margin-bottom:3px}
+  .punch{font-family:"Archivo";font-weight:800;font-stretch:62%;letter-spacing:.18em;font-size:15px}
+  .punch span{display:inline-block}
+
+  /* SECTION: unscrewed along the axis, BOM balloons */
+  .bom{display:grid;grid-template-columns:1.2fr 1fr;gap:48px;padding:120px 48px 140px 96px;align-items:center}
+  .bom h2{font-weight:800;font-stretch:72%;font-size:60px;line-height:.95;text-transform:uppercase}
+  .bom p{color:var(--scribe-dim);font-size:18px;line-height:1.5;margin-top:18px;max-width:440px}
+  table{margin-top:36px;border-collapse:collapse;width:100%;max-width:520px}
+  td,th{border-top:1px solid rgba(230,234,238,.5);padding:10px 8px;text-align:left;vertical-align:top}
+  th{color:var(--scribe-dim);font-weight:400}
+  td.n{width:42px}
+  .ball{display:inline-grid;place-items:center;width:24px;height:24px;border:1.3px solid var(--scribe);border-radius:50%}
+  tr.hl .ball{border-color:var(--brass);color:var(--brass)}
+  tr.hl td:nth-child(2){color:var(--brass)}
+  .bom .fig svg{width:100%;height:760px}
+  footer{padding:24px 48px 40px;color:var(--scribe-dim)}
+
+  .scribed{filter:url(#scratch)}
+  @media (prefers-reduced-motion: no-preference){
+    .draw{stroke-dasharray:1200;stroke-dashoffset:1200;animation:draw 1.4s steps(28,end) forwards}
+    .draw.d2{animation-delay:.5s}.draw.d3{animation-delay:.9s}
+    .cap-in{animation:screw 1.8s steps(3,end) 1.6s both}
+  }
+  @keyframes draw{to{stroke-dashoffset:0}}
+  @keyframes screw{from{transform:translateY(-36px)}to{transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div class="sketch-note">Direction B · Layout Blue · rough sketch, not a build</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="scratch"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter>
+</svg>
+<svg class="dye" aria-hidden="true" preserveAspectRatio="none">
+  <filter id="mottle"><feTurbulence type="fractalNoise" baseFrequency=".004 .02" numOctaves="3" seed="11"/><feColorMatrix values="0 0 0 0 .05  0 0 0 0 .1  0 0 0 0 .25  0 0 0 .9 -.25"/></filter>
+  <rect width="100%" height="100%" filter="url(#mottle)"/>
+</svg>
+
+<main>
+<header>
+  <span class="punch" aria-label="Name to be decided, concept"><span>[</span><span style="transform:translateY(1px)">N</span><span>A</span><span style="transform:translateY(-1px)">M</span><span>E</span><span>]</span> &nbsp;<span class="mono" style="letter-spacing:.04em;font-weight:400">concept</span></span>
+  <nav class="mono"><a href="#">Drawing</a><a href="#">Parts</a><a href="#">Finishes</a><a class="cta" href="#">Order sheet</a></nav>
+</header>
+
+<section class="sheet" aria-labelledby="h1">
+  <div class="frame" aria-hidden="true"></div>
+
+  <div class="hero-copy">
+    <p class="mono" style="color:var(--scribe-dim);margin:0 0 18px">Sheet 1 / 4 · General arrangement</p>
+    <h1 id="h1">A 750 ml steel bottle, drawn like a tool.</h1>
+    <p><b>Double-wall vacuum steel.</b> Cold for 24 hours, hot for 12. One threaded cap, one gasket, one loop. Every part listed, every part replaceable.</p>
+  </div>
+
+  <div class="drawing">
+    <svg viewBox="0 0 420 640" aria-label="Front elevation of the bottle with dimension lines">
+      <defs>
+        <linearGradient id="raw" x1="0" x2="1">
+          <stop offset="0" stop-color="#6F7881"/><stop offset=".2" stop-color="#D5DADF"/><stop offset=".5" stop-color="#9AA3AB"/><stop offset="1" stop-color="#58606A"/>
+        </linearGradient>
+      </defs>
+      <!-- solid stand-in for the 3D bottle -->
+      <g transform="translate(110,20) scale(1.75)">
+        <g class="cap-in">
+          <path d="M38,26 C38,2 62,2 62,26" fill="none" stroke="#2A2F35" stroke-width="6" stroke-linecap="round"/>
+          <rect x="25" y="22" width="50" height="42" rx="3" fill="#2A2F35"/>
+          <g stroke="#58606A" stroke-width=".8"><line x1="25" y1="30" x2="75" y2="30"/><line x1="25" y1="56" x2="75" y2="56"/></g>
+        </g>
+        <path d="M12,96 C12,78 26,72 28,64 L72,64 C74,72 88,78 88,96 L88,336 Q88,346 78,346 L22,346 Q12,346 12,336 Z" fill="url(#raw)"/>
+      </g>
+      <!-- scribed dimension lines (overshoot at ends, like a machinist's scriber) -->
+      <g class="scribed" stroke="#E6EAEE" stroke-width="1" fill="none">
+        <path class="draw" d="M60,24 L60,628 M48,24 L100,24 M48,626 L100,626"/>
+        <path class="draw d2" d="M130,612 L130,600 M270,612 L270,600 M118,610 L282,610"/>
+        <path class="draw d3" d="M246,96 L298,60 L410,60"/>
+        <path d="M60,24 l-4,10 l8,0 z M60,626 l-4,-10 l8,0 z" fill="#E6EAEE" stroke="none"/>
+      </g>
+      <g font-family="Martian Mono" font-size="11" fill="#E6EAEE" letter-spacing=".04em">
+        <text x="44" y="330" transform="rotate(-90 44 330)" text-anchor="middle">265</text>
+        <text x="200" y="632" text-anchor="middle">Ø 75</text>
+        <text x="302" y="53">CAP · 3 TURNS</text>
+      </g>
+      <!-- centre line -->
+      <path class="scribed" d="M200,0 L200,640" stroke="#A9B8D6" stroke-width=".8" stroke-dasharray="18 4 3 4"/>
+    </svg>
+  </div>
+
+  <div class="titleblock mono">
+    <div><small>Part</small>Bottle, 750 ml</div>
+    <div><small>Material</small>18/8 stainless</div>
+    <div><small>Finish</small>Raw 304</div>
+    <div><small>Scale</small>Not to scale</div>
+    <div><small>Drawn</small>Concept</div>
+    <div><small>Cold / hot</small>24 h / 12 h*</div>
+    <div><small>Mass</small>~ 400 g*</div>
+    <div><small>Status</small><span style="color:var(--brass)">Concept only</span></div>
+  </div>
+</section>
+
+<section class="bom" aria-labelledby="h2">
+  <div class="fig">
+    <svg viewBox="0 0 520 760" aria-label="Exploded front view, parts separated along the axis, with numbered balloons">
+      <defs>
+        <linearGradient id="raw2" x1="0" x2="1">
+          <stop offset="0" stop-color="#6F7881"/><stop offset=".2" stop-color="#D5DADF"/><stop offset=".5" stop-color="#9AA3AB"/><stop offset="1" stop-color="#58606A"/>
+        </linearGradient>
+      </defs>
+      <path class="scribed" d="M200,0 L200,760" stroke="#A9B8D6" stroke-width=".8" stroke-dasharray="18 4 3 4"/>
+      <!-- 1 loop + 2 cap -->
+      <path d="M180,46 C180,10 220,10 220,46" fill="none" stroke="#2A2F35" stroke-width="9" stroke-linecap="round"/>
+      <rect x="157" y="44" width="86" height="60" rx="5" fill="#2A2F35"/>
+      <!-- 3 plug -->
+      <path d="M168,140 L232,140 L232,178 L222,200 L178,200 L168,178 Z" fill="#3B4148"/>
+      <!-- 4 gasket -->
+      <rect x="164" y="228" width="72" height="9" rx="4.5" fill="#E8B54A"/>
+      <!-- 5 body (neck threads visible) -->
+      <g transform="translate(115,262) scale(1.7,1.45)">
+        <path d="M12,96 C12,78 26,72 28,64 L72,64 C74,72 88,78 88,96 L88,316 Q88,326 78,326 L22,326 Q12,326 12,316 Z" fill="url(#raw2)"/>
+        <rect x="30" y="48" width="40" height="16" fill="#9AA3AB"/>
+        <g stroke="#58606A" stroke-width="1"><line x1="30" y1="52" x2="70" y2="54"/><line x1="30" y1="57" x2="70" y2="59"/><line x1="30" y1="62" x2="70" y2="64"/></g>
+      </g>
+      <!-- 6 foot pad -->
+      <rect x="140" y="742" width="120" height="8" rx="4" fill="#2A2F35"/>
+      <!-- balloons -->
+      <g class="scribed" stroke="#E6EAEE" fill="none" stroke-width="1">
+        <path d="M222,30 L330,30"/><path d="M243,74 L330,90"/><path d="M232,170 L330,170"/>
+        <path d="M236,232 L330,232" stroke="#E8B54A"/><path d="M234,342 L330,300"/><path d="M270,520 L330,520"/><path d="M260,746 L330,746"/>
+      </g>
+      <g font-family="Martian Mono" font-size="11" text-anchor="middle">
+        <g fill="none" stroke="#E6EAEE" stroke-width="1.3">
+          <circle cx="344" cy="30" r="13"/><circle cx="344" cy="90" r="13"/><circle cx="344" cy="170" r="13"/>
+          <circle cx="344" cy="232" r="13" stroke="#E8B54A"/><circle cx="344" cy="300" r="13"/><circle cx="344" cy="520" r="13"/><circle cx="344" cy="746" r="13"/>
+        </g>
+        <g fill="#E6EAEE">
+          <text x="344" y="34">1</text><text x="344" y="94">2</text><text x="344" y="174">3</text>
+          <text x="344" y="236" fill="#E8B54A">4</text><text x="344" y="304">5</text><text x="344" y="524">6</text><text x="344" y="750">7</text>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <div>
+    <p class="mono" style="color:var(--scribe-dim)">Sheet 2 / 4 · Parts list</p>
+    <h2 id="h2">Seven parts. Nothing glued, nothing hidden.</h2>
+    <p>Unscrew the cap and the bottle comes apart along one axis. Each part is numbered, and each one can be replaced on its own.</p>
+    <table class="mono">
+      <tr><th>No.</th><th>Part</th><th>Material</th></tr>
+      <tr><td class="n"><span class="ball">1</span></td><td>Carry loop</td><td>Steel core, sleeved</td></tr>
+      <tr><td class="n"><span class="ball">2</span></td><td>Cap shell</td><td>Steel, powder coat</td></tr>
+      <tr><td class="n"><span class="ball">3</span></td><td>Insulated plug</td><td>PP, foam filled</td></tr>
+      <tr class="hl"><td class="n"><span class="ball">4</span></td><td>Gasket ring</td><td>Silicone, replaceable</td></tr>
+      <tr><td class="n"><span class="ball">5</span></td><td>Threaded neck</td><td>18/8 stainless</td></tr>
+      <tr><td class="n"><span class="ball">6</span></td><td>Double wall + vacuum gap</td><td>18/8 stainless</td></tr>
+      <tr><td class="n"><span class="ball">7</span></td><td>Foot pad</td><td>Silicone</td></tr>
+    </table>
+  </div>
+</section>
+<footer class="mono">Concept site sketch · fictional product · * concept figures · nothing here is for sale</footer>
+</main>
+</body>
+</html>

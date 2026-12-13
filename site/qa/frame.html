@@ -1,0 +1,15 @@
+<!doctype html>
+<!-- Dev-only QA harness (not part of the build): shows the site at an exact CSS viewport, scaled to fit.
+     /qa/frame.html?w=1440&h=900   /qa/frame.html?w=390&h=664
+     Look-dev: /qa/frame.html?w=1440&h=900&src=%2Flookdev.html%3Fdir%3D1%26frame%3Da
+     From the console: frame.contentWindow.__datum (dev hook) -->
+<html><head><meta charset="utf-8"><title>QA frame</title>
+<style>html,body{margin:0;background:#888;overflow:hidden}iframe{border:0;transform-origin:0 0;display:block;background:#fff}</style></head>
+<body><iframe id="frame"></iframe>
+<script>
+const q=new URLSearchParams(location.search), w=+q.get('w')||1440, h=+q.get('h')||900
+const f=document.getElementById('frame'); f.width=w; f.height=h
+const k=Math.min(1, innerWidth/w, innerHeight/h); f.style.transform=`scale(${k})`
+f.src=q.get('src')||('/'+(q.get('hash')||''))
+window.frame=f
+</script></body></html>

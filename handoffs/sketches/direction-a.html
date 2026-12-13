@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction A · Flat Line (concept sketch)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F2EEE4; --graphite:#22252A; --muted:#5C5A55;
+    --rule:#DCD5C6; --rule-strong:#C9C0AD;
+    --red:#B4281F;   /* recorder pen: the water's line, one heading word */
+    --blue:#1E4A78;  /* cold reading, used once */
+    --steel:#8E959C; --steel-lt:#C7CCD1; --steel-dk:#5E656C;
+  }
+  *{box-sizing:border-box;margin:0}
+  body{background:var(--paper);color:var(--graphite);font-family:"Newsreader",Georgia,serif;-webkit-font-smoothing:antialiased}
+  .mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+  .sketch-note{position:fixed;right:16px;bottom:16px;z-index:9;background:var(--graphite);color:var(--paper);padding:8px 12px;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.04em}
+
+  header{display:flex;justify-content:space-between;align-items:center;padding:28px 56px;position:relative;z-index:3}
+  header nav{display:flex;gap:32px}
+  header a{color:var(--graphite);text-decoration:none}
+
+  /* HERO: chart-recorder paper */
+  .hero{position:relative;height:calc(100vh - 80px);min-height:680px;overflow:hidden;
+    background-image:
+      repeating-linear-gradient(90deg, transparent 0 calc(100%/24 - 1px), var(--rule) calc(100%/24 - 1px) calc(100%/24));
+  }
+  .hero .copy{position:absolute;left:56px;top:9%;max-width:520px;z-index:3}
+  .hero h1{font-weight:300;font-size:64px;line-height:1.02;letter-spacing:-.015em}
+  .hero h1 em{font-style:italic;color:var(--red)}
+  .hero p.lede{margin-top:22px;font-size:20px;line-height:1.45;max-width:440px;color:var(--graphite)}
+  .hero .readings{position:absolute;left:56px;bottom:120px;display:grid;grid-template-columns:auto auto;gap:6px 28px;z-index:3}
+  .readings b{font-weight:500}
+  .readings .in{color:var(--blue)}
+  .hero svg.chart{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+  .hero .bottle{position:absolute;left:64%;bottom:64px;height:74%;transform:translateX(-50%);z-index:2}
+  .hero .axis{position:absolute;left:0;right:0;bottom:24px;display:flex;justify-content:space-between;padding:0 4px;color:var(--muted);z-index:3}
+  .label-concept{position:absolute;right:56px;top:9%;text-align:right;color:var(--muted);z-index:3}
+
+  /* SECTION: the section cut */
+  .cut{display:grid;grid-template-columns:1fr 1.1fr;gap:40px;padding:140px 56px 160px;border-top:1px solid var(--rule-strong);align-items:center}
+  .cut h2{font-weight:300;font-size:52px;line-height:1.05;letter-spacing:-.01em;max-width:520px}
+  .cut p{font-size:19px;line-height:1.5;max-width:460px;margin-top:20px}
+  .cut .figure{position:relative;height:720px}
+  .cut .figure svg{height:100%;width:100%}
+  .callout{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.05em;text-transform:uppercase;fill:var(--graphite)}
+  .callout-sub{font-family:"IBM Plex Mono",monospace;font-size:11px;fill:var(--muted)}
+  footer{padding:24px 56px 40px;color:var(--muted)}
+
+  @media (prefers-reduced-motion: no-preference){
+    .trace{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw 3.2s linear .2s forwards}
+    .bottle{animation:rise 2.4s cubic-bezier(.33,0,.2,1) 1.1s both}
+    .copy,.readings{animation:fade 1s linear 2.8s both}
+  }
+  @keyframes draw{to{stroke-dashoffset:0}}
+  @keyframes rise{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+</style>
+</head>
+<body>
+<div class="sketch-note">Direction A · Flat Line · rough sketch, not a build</div>
+
+<header>
+  <span class="mono">[Name] · concept</span>
+  <nav class="mono"><a href="#">Built</a><a href="#">Colours</a><a href="#">Keep one</a></nav>
+</header>
+
+<section class="hero" aria-labelledby="h1">
+  <svg class="chart" id="chart" viewBox="0 0 1440 820" preserveAspectRatio="none" aria-hidden="true"></svg>
+
+  <div class="copy">
+    <h1 id="h1">A steel bottle that keeps water <em>as you poured it.</em></h1>
+    <p class="lede">750 ml, double-wall vacuum steel. Cold for 24 hours, hot for 12.</p>
+  </div>
+  <div class="label-concept mono">Concept product<br>Figures are concept figures</div>
+
+  <div class="readings mono" aria-label="Sample readings">
+    <span>Outside, 14:00</span><b>31.0 °C</b>
+    <span class="in">Inside, 14:00</span><b class="in">4.0 °C</b>
+  </div>
+
+  <!-- stand-in bottle -->
+  <svg class="bottle" viewBox="0 0 100 350" aria-hidden="true">
+    <defs>
+      <linearGradient id="stl" x1="0" x2="1">
+        <stop offset="0" stop-color="#5E656C"/><stop offset=".22" stop-color="#C7CCD1"/>
+        <stop offset=".45" stop-color="#8E959C"/><stop offset="1" stop-color="#4C5258"/>
+      </linearGradient>
+    </defs>
+    <path d="M38,26 C38,2 62,2 62,26" fill="none" stroke="#3A3F45" stroke-width="6" stroke-linecap="round"/>
+    <rect x="25" y="22" width="50" height="42" rx="5" fill="#2E3338"/>
+    <path d="M12,96 C12,78 26,72 28,64 L72,64 C74,72 88,78 88,96 L88,336 Q88,346 78,346 L22,346 Q12,346 12,336 Z" fill="url(#stl)"/>
+  </svg>
+
+  <div class="axis mono" aria-hidden="true">
+    <span>00</span><span>02</span><span>04</span><span>06</span><span>08</span><span>10</span><span>12</span><span>14</span><span>16</span><span>18</span><span>20</span><span>22</span><span>24 h</span>
+  </div>
+</section>
+
+<section class="cut" aria-labelledby="h2">
+  <div>
+    <p class="mono" style="color:var(--muted)">Section A–A</p>
+    <h2 id="h2">Two walls of steel, and nothing between them.</h2>
+    <p>Heat needs something to travel through. The gap between the walls is a vacuum, so it has almost nothing. The cut shows every layer, labelled where it sits.</p>
+  </div>
+  <div class="figure">
+    <svg viewBox="0 0 560 720" aria-label="Section cut of the bottle with labelled layers">
+      <defs>
+        <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="6" stroke="#22252A" stroke-width="1.1"/>
+        </pattern>
+        <linearGradient id="stl2" x1="0" x2="1">
+          <stop offset="0" stop-color="#5E656C"/><stop offset=".4" stop-color="#C7CCD1"/><stop offset="1" stop-color="#8E959C"/>
+        </linearGradient>
+      </defs>
+      <g transform="translate(60,20) scale(2)">
+        <!-- left half: exterior -->
+        <path d="M38,26 C38,2 50,2 50,2" fill="none" stroke="#3A3F45" stroke-width="6" stroke-linecap="round"/>
+        <path d="M25,27 Q25,22 30,22 L50,22 L50,64 L25,64 Z" fill="#2E3338"/>
+        <path d="M50,64 L28,64 C26,72 12,78 12,96 L12,336 Q12,346 22,346 L50,346 Z" fill="url(#stl2)"/>
+        <!-- right half: cut -->
+        <path d="M50,2 C62,2 62,26 62,26" fill="none" stroke="#3A3F45" stroke-width="6" stroke-linecap="round"/>
+        <!-- cap shell -->
+        <path d="M50,22 L70,22 Q75,22 75,27 L75,64 L71,64 L71,26 L50,26 Z" fill="url(#hatch)" stroke="#22252A" stroke-width=".6"/>
+        <!-- inner plug -->
+        <path d="M50,30 L68,30 L68,58 L64,72 L50,72 Z" fill="#F2EEE4" stroke="#22252A" stroke-width=".6"/>
+        <path d="M50,30 L68,30 L68,58 L64,72 L50,72 Z" fill="url(#hatch)" opacity=".35"/>
+        <!-- gasket -->
+        <rect x="64" y="58" width="8" height="5" rx="2.5" fill="#B4281F"/>
+        <!-- outer wall -->
+        <path d="M72,64 C74,72 88,78 88,96 L88,336 Q88,346 78,346 L50,346 L50,343 L78,343 Q85,343 85,336 L85,96 C85,80 72,74 70,64 Z" fill="#22252A"/>
+        <!-- vacuum gap (empty) -->
+        <!-- inner wall -->
+        <path d="M68,64 C70,76 80,82 80,98 L80,330 Q80,338 72,338 L50,338 L50,335 L72,335 Q77,335 77,330 L77,98 C77,84 67,78 65,64 Z" fill="#22252A"/>
+        <!-- foot pad -->
+        <rect x="16" y="345" width="68" height="4" rx="2" fill="#3A3F45"/>
+        <!-- cut line -->
+        <line x1="50" y1="-4" x2="50" y2="356" stroke="#B4281F" stroke-width=".5" stroke-dasharray="4 2 1 2"/>
+      </g>
+      <!-- leaders + labels (x in page units: part x*2+60) -->
+      <g stroke="#22252A" stroke-width="1" fill="none">
+        <path d="M184,38 L240,10 L360,10"/>    <!-- loop -->
+        <path d="M210,104 L360,104"/>  <!-- cap -->
+        <path d="M190,150 L360,150"/>  <!-- plug -->
+        <path d="M196,141 L240,190 L360,190" stroke="#B4281F"/> <!-- gasket -->
+        <path d="M232,320 L360,320"/>  <!-- outer -->
+        <path d="M223,380 L360,380"/>  <!-- gap -->
+        <path d="M216,440 L360,440"/>  <!-- inner -->
+        <path d="M200,716 L360,716"/>  <!-- foot -->
+      </g>
+      <g>
+        <text class="callout" x="368" y="14">Carry loop</text>
+        <text class="callout" x="368" y="108">Cap shell</text>
+        <text class="callout" x="368" y="154">Insulated plug</text>
+        <text class="callout" x="368" y="194" fill="#B4281F">Gasket ring</text>
+        <text class="callout-sub" x="368" y="210">seals the only way in</text>
+        <text class="callout" x="368" y="324">Outer wall · steel</text>
+        <text class="callout" x="368" y="384">Vacuum gap</text>
+        <text class="callout-sub" x="368" y="400">nothing to carry heat</text>
+        <text class="callout" x="368" y="444">Inner wall · steel</text>
+        <text class="callout" x="368" y="712">Foot pad</text>
+      </g>
+    </svg>
+  </div>
+</section>
+<footer class="mono">Concept site sketch · fictional product · nothing here is for sale</footer>
+
+<script>
+// Hand-drawn pen trace: seeded wobble, ink pooling at the start, one flat line for the water,
+// a swinging graphite line for the day's outside temperature.
+(function(){
+  const svg=document.getElementById('chart'), W=1440, H=820, NS='http://www.w3.org/2000/svg';
+  let s=7; const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647-.5};
+  function path(fn,step){let d='';for(let x=-10;x<=W+10;x+=step){const y=fn(x);d+=(d?'L':'M')+x.toFixed(1)+','+y.toFixed(1)}return d}
+  function add(d,attrs){const p=document.createElementNS(NS,'path');p.setAttribute('d',d);for(const k in attrs)p.setAttribute(k,attrs[k]);svg.appendChild(p);return p}
+  // outside temperature: cool night, hot afternoon
+  const out=x=>{const h=x/W*24;return 520-210*Math.max(0,Math.sin((h-6)/24*2*Math.PI))*1.05+60*Math.cos(h/24*2*Math.PI)*-.2+rnd()*2.2};
+  add(path(out,6),{fill:'none',stroke:'#5C5A55','stroke-width':'1.2','stroke-dasharray':'2 5',opacity:'.9'});
+  // water line: flat, with a pen's tremor
+  const water=x=>560+rnd()*1.6+Math.sin(x/37)*.6;
+  const p=add(path(water,4),{fill:'none',stroke:'#B4281F','stroke-width':'2.2','stroke-linecap':'round','class':'trace'});
+  p.style.setProperty('--len',p.getTotalLength());
+  const blot=document.createElementNS(NS,'ellipse');
+  blot.setAttribute('cx','6');blot.setAttribute('cy','560');blot.setAttribute('rx','4');blot.setAttribute('ry','3.2');blot.setAttribute('fill','#B4281F');svg.appendChild(blot);
+})();
+</script>
+</body>
+</html>

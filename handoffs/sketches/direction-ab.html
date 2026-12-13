@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Datum 750 · the test file (merged A+B concept sketch)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* paper sheets (1 and 3) */
+    --paper:#F2EEE4; --graphite:#22252A; --muted:#5C5A55; --rule:#DCD5C6; --tb-paper:#E9E3D6;
+    --red:#B4281F;        /* recorder red: the one accent */
+    /* drawing sheet (2) */
+    --blue:#17306B; --tb-blue:#0E1A38; --ink-blue:#F2EEE4; --muted-blue:#A9B8D6;
+    --red-lift:#FF8F84;   /* the same pen red, lifted for the blue sheet */
+    --finish:#A7AEB4;
+    --tick:120ms;         /* the file's clock: 1 chart hour */
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--paper)}
+  body{color:var(--graphite);font-family:"Newsreader",Georgia,serif;-webkit-font-smoothing:antialiased}
+  .mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+
+  /* sketch-only bar: outside the design, never over it (fixes sketch A's overlapping corner note) */
+  .sketchbar{position:fixed;top:0;left:0;right:0;height:32px;z-index:20;background:var(--graphite);color:var(--paper);
+    display:flex;align-items:center;gap:18px;padding:0 16px;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.04em}
+  .sketchbar button{font:inherit;color:var(--paper);background:none;border:1px solid #6b6f75;padding:2px 8px;cursor:pointer}
+  .sketchbar button:focus-visible{outline:2px solid var(--paper);outline-offset:2px}
+  .sketchbar .sp{flex:1}
+
+  #track{position:relative;height:720vh;margin-top:32px}
+  #stage{position:sticky;top:32px;height:calc(100vh - 32px);overflow:hidden;--k:1}
+  .sheet{position:absolute;inset:0;overflow:hidden}
+  .sheet.paper{background:var(--paper);color:var(--graphite)}
+  .sheet.blue{background:var(--blue);color:var(--ink-blue)}
+  .canvas{position:absolute;left:50%;top:50%;width:1440px;height:900px;transform:translate(-50%,-50%) scale(var(--k));transform-origin:50% 50%}
+  .canvas > svg.bg{position:absolute;inset:0;width:1440px;height:900px}
+
+  header.h{position:absolute;left:56px;right:56px;top:28px;display:flex;justify-content:space-between;align-items:baseline}
+  header.h .brand b{font-weight:500;letter-spacing:.2em}
+  header.h nav{display:flex;gap:32px}
+  header.h nav span.on{text-decoration:underline;text-underline-offset:5px}
+
+  .eyebrow{position:absolute;left:56px;top:104px}
+  .copy{position:absolute;left:56px;top:132px;width:580px}
+  h1,h2{font-weight:300;letter-spacing:-.015em}
+  h1{font-size:64px;line-height:1.03}
+  h1 em,h2 em{font-style:italic;color:var(--red)}
+  .lede{margin-top:22px;font-size:20px;line-height:1.45;max-width:470px}
+
+  .readings{position:absolute;left:56px;top:724px;display:grid;grid-template-columns:auto auto auto;gap:6px 24px}
+  .readings b{font-weight:500}
+  .readings .in{color:var(--red)}
+  .foot{position:absolute;left:56px;top:790px;color:var(--muted);text-transform:none;letter-spacing:.02em;font-size:11px}
+  .axis{position:absolute;left:0;top:866px;width:1440px;height:16px}
+  .axis span{position:absolute;top:0;color:var(--muted)}
+
+  /* title block: same place, same structure on every sheet; only the paper changes */
+  .tb{position:absolute;right:36px;top:774px;width:560px;display:grid;grid-template-columns:1.3fr 1.1fr 1fr;border:1px solid currentColor;white-space:nowrap}
+  .tb div{padding:5px 9px 6px;border-right:1px solid currentColor;border-bottom:1px solid currentColor;font-size:11px;line-height:1.2}
+  .tb div:nth-child(3n){border-right:0}
+  .tb div:nth-last-child(-n+3){border-bottom:0}
+  .tb small{display:block;font-size:9px;letter-spacing:.08em;margin-bottom:2px}
+  .paper .tb{background:var(--tb-paper)} .paper .tb small{color:var(--muted)} .paper .tb .acc{color:var(--red)}
+  .blue .tb{background:var(--tb-blue)} .blue .tb small{color:var(--muted-blue)} .blue .tb .acc{color:var(--red-lift)}
+
+  /* sheet 2: the drawing */
+  .blue .eyebrow,.blue .muted{color:var(--muted-blue)}
+  .blue h2{font-weight:400;font-size:50px;line-height:1.05}       /* 400 on blue: light serif thins when reversed out */
+  .blue .copy p{margin-top:16px;font-size:18px;line-height:1.5;max-width:500px}
+  table.parts{margin-top:26px;border-collapse:collapse;width:540px}
+  .parts th,.parts td{text-align:left;padding:7px 8px 7px 0;border-top:1px solid rgba(242,238,228,.35);vertical-align:middle;font-weight:400}
+  .parts th{color:var(--muted-blue)}
+  .parts tr.row{opacity:0;transition:opacity calc(var(--tick)*4) linear}
+  .parts tr.row.on{opacity:1}
+  .ball{display:inline-grid;place-items:center;width:24px;height:24px;border:1.3px solid var(--ink-blue);border-radius:50%;font-size:11px}
+  .parts tr.acc td{color:var(--red-lift)} .parts tr.acc .ball{border-color:var(--red-lift)}
+  .dye{position:absolute;inset:0;width:100%;height:100%;opacity:.5;pointer-events:none}
+
+  /* sheet 3: finishes + close */
+  .s3 h2{font-size:46px;line-height:1.08}
+  .finishes{margin-top:26px;width:520px;border-collapse:collapse}
+  .finishes button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:72px 22px 1fr auto;align-items:center;gap:12px;width:100%;padding:7px 0;border-top:1px solid var(--rule);cursor:pointer;color:var(--graphite)}
+  .finishes button:focus-visible{outline:2px solid var(--graphite);outline-offset:2px}
+  .finishes .chip{width:18px;height:18px;border:1px solid var(--graphite)}
+  .finishes .t{color:var(--muted)}
+  .finishes button[aria-pressed="true"] .nm::after{content:"  · set"; color:var(--muted)}
+  .cta{display:inline-block;margin-top:24px;background:var(--graphite);color:var(--paper);padding:11px 18px;text-decoration:none}
+  .cta-note{display:inline-block;margin-left:14px;color:var(--muted)}
+
+  /* the bottle: one object above all three sheets, never moves off its datum */
+  #obj{position:absolute;inset:0;pointer-events:none}
+  #obj svg{position:absolute;inset:0;width:1440px;height:900px;overflow:visible}
+  #bottle{transform:translate(900px,690px) scale(2.1);transition:transform calc(var(--tick)*2) cubic-bezier(.2,0,0,1)}
+  #obj.small #bottle{transform:translate(900px,690px) scale(1.5)}
+  .part{transition:transform calc(var(--tick)*2) cubic-bezier(.2,0,0,1)}
+  #body-fill{fill:var(--finish);transition:fill calc(var(--tick)*2) steps(4,end)}
+  #ribs{transition:transform calc(var(--tick)*2) cubic-bezier(.2,0,0,1)}
+  .d2{opacity:0;transition:opacity calc(var(--tick)*2) linear}
+  #obj.on2 .d2.show{opacity:1}
+
+  /* the sheet's leading edge during a swap: the pen carriage */
+  #front{position:absolute;top:0;bottom:0;width:0;border-left:1.5px solid var(--graphite);display:none}
+  #front i{position:absolute;left:-5px;width:9px;height:9px;border-radius:50%;background:var(--red)}
+
+  @media (prefers-reduced-motion: no-preference){
+    .trace1{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw calc(var(--tick)*24) linear .2s forwards}
+    #obj svg.enter{animation:rise 1.5s linear 2.0s both}
+    .s1 .copy,.s1 .readings{animation:fade calc(var(--tick)*4) linear 3.1s both}
+  }
+  @media (prefers-reduced-motion: reduce){
+    #bottle,.part,#ribs,#body-fill,.d2,.parts tr.row{transition:none}
+  }
+  @keyframes draw{to{stroke-dashoffset:0}}
+  @keyframes rise{from{clip-path:inset(77% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+
+  footer.f{padding:28px 56px 48px;color:var(--muted);border-top:1px solid var(--rule)}
+</style>
+</head>
+<body>
+
+<div class="sketchbar" role="navigation" aria-label="Sketch controls">
+  <span>DATUM 750 · THE TEST FILE · merged A+B concept sketch, not a build · scroll, or jump:</span>
+  <button data-p="0">Sheet 1 · Proof</button>
+  <button data-p="0.18">Mid-turn</button>
+  <button data-p="0.60">Sheet 2 · Drawing</button>
+  <button data-p="0.88">Mid-turn back</button>
+  <button data-p="1">Sheet 3 · Finishes</button>
+  <span class="sp"></span><span id="pv">p 0.00</span>
+</div>
+
+<div id="track">
+<div id="stage">
+
+  <!-- SHEET 1 · PROOF (paper) -->
+  <section class="sheet paper s1" aria-labelledby="h1">
+    <div class="canvas">
+      <svg class="bg" viewBox="0 0 1440 900" aria-hidden="true"><g class="grid"></g><path class="out"/><path class="trace trace1"/><ellipse class="blot" cx="6" rx="4" ry="3.2"/></svg>
+      <header class="h mono"><span class="brand"><b>DATUM 750</b> · Test file · Concept</span><nav><span class="on">Proof</span><span>Drawing</span><span>Finishes</span></nav></header>
+      <p class="eyebrow mono" style="color:var(--muted)">Sheet 1 of 3 · Proof</p>
+      <div class="copy">
+        <h1 id="h1">The insulated steel bottle, <em>measured twice.</em></h1>
+        <p class="lede">Double-wall vacuum steel keeps 750 ml cold for 24 hours or hot for 12. One cap, one gasket, one loop.</p>
+      </div>
+      <div class="readings mono" aria-live="off">
+        <span>Outside</span><span id="r-oh">peak 14:00</span><b id="r-ot">31.0 °C</b>
+        <span class="in">Inside</span><span class="in" id="r-ih">00–24 h</span><b class="in">4.0 °C*</b>
+      </div>
+      <p class="foot mono">* Concept figures. The trace is idealised; a real bottle drifts slowly.</p>
+      <div class="axis mono" aria-hidden="true"></div>
+      <div class="tb mono">
+        <div><small>File</small>Datum 750 · Test file</div><div><small>Sheet</small>1 of 3 · Proof</div><div><small>Status</small><span class="acc">Concept product</span></div>
+        <div><small>Part</small>Bottle, 750 ml</div><div><small>Cold / hot</small>24 h / 12 h*</div><div><small>Scale</small>1 : 1 (stand-in)</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SHEET 2 · DRAWING (layout blue) -->
+  <section class="sheet blue s2" aria-labelledby="h2" style="clip-path:inset(0 100% 0 0)">
+    <svg class="dye" aria-hidden="true" preserveAspectRatio="none">
+      <filter id="mottle"><feTurbulence type="fractalNoise" baseFrequency=".004 .02" numOctaves="3" seed="11"/><feColorMatrix values="0 0 0 0 .04  0 0 0 0 .09  0 0 0 0 .24  0 0 0 .9 -.3"/></filter>
+      <rect width="100%" height="100%" filter="url(#mottle)"/>
+    </svg>
+    <div class="canvas">
+      <svg class="bg" viewBox="0 0 1440 900" aria-hidden="true">
+        <rect x="20" y="16" width="1400" height="868" fill="none" stroke="#F2EEE4" stroke-width="1"/>
+        <path d="M900,96 L900,800" stroke="#A9B8D6" stroke-width=".9" stroke-dasharray="18 4 3 4"/>
+        <path class="trace trace2"/>
+        <text x="1404" y="680" text-anchor="end" font-family="IBM Plex Mono" font-size="12" letter-spacing=".06em" fill="#FF8F84">DATUM A</text>
+        <!-- Ø 75 dimension under the body -->
+        <g stroke="#F2EEE4" stroke-width="1" fill="none"><path d="M844,722 L844,742 M956,722 L956,742 M844,736 L956,736"/></g>
+        <path d="M844,736 l9,-3.5 l0,7 z M956,736 l-9,-3.5 l0,7 z" fill="#F2EEE4"/>
+        <text x="900" y="760" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="#F2EEE4">Ø 75</text>
+      </svg>
+      <header class="h mono"><span class="brand"><b>DATUM 750</b> · Test file · Concept</span><nav><span>Proof</span><span class="on">Drawing</span><span>Finishes</span></nav></header>
+      <p class="eyebrow mono">Sheet 2 of 3 · Drawing · Parts</p>
+      <div class="copy">
+        <h2 id="h2">Six parts on one axis.</h2>
+        <p>Three turns take the cap off, and the bottle comes apart along its centre line. The two steel walls stay welded together. The space between them is a vacuum, which is why the red line stays flat.</p>
+        <table class="parts mono">
+          <tr><th style="width:44px">No.</th><th>Part</th><th>Material</th></tr>
+          <tr class="row" data-i="1"><td><span class="ball">1</span></td><td>Carry loop</td><td>Steel wire, silicone sleeve</td></tr>
+          <tr class="row" data-i="2"><td><span class="ball">2</span></td><td>Cap shell</td><td>Steel, powder coat</td></tr>
+          <tr class="row" data-i="3"><td><span class="ball">3</span></td><td>Insulated plug</td><td>PP, foam filled</td></tr>
+          <tr class="row acc" data-i="4"><td><span class="ball">4</span></td><td>Gasket ring</td><td>Silicone · the only way in</td></tr>
+          <tr class="row" data-i="6"><td><span class="ball">5</span></td><td>Body · section A–A</td><td>18/8 steel, two walls, vacuum</td></tr>
+          <tr class="row" data-i="5"><td><span class="ball">6</span></td><td>Foot pad</td><td>Silicone</td></tr>
+        </table>
+      </div>
+      <div class="tb mono">
+        <div><small>File</small>Datum 750 · Test file</div><div><small>Sheet</small>2 of 3 · Drawing</div><div><small>Status</small><span class="acc">Concept product</span></div>
+        <div><small>Part</small>Bottle, 750 ml · 6 parts</div><div><small>Material</small>18/8 stainless</div><div><small>Scale</small>3 : 4 of sheet 1</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SHEET 3 · FINISHES + CLOSE (paper again) -->
+  <section class="sheet paper s3" aria-labelledby="h3" style="clip-path:inset(0 100% 0 0)">
+    <div class="canvas">
+      <svg class="bg" viewBox="0 0 1440 900" aria-hidden="true"><g class="grid"></g><path class="out"/><path class="trace trace3"/>
+        <path d="M1380,676 L1380,704" stroke="#B4281F" stroke-width="2"/>
+        <text x="1372" y="666" text-anchor="end" font-family="IBM Plex Mono" font-size="12" letter-spacing=".06em" fill="#B4281F">24 H · STILL 4.0 °C*</text></svg>
+      <header class="h mono"><span class="brand"><b>DATUM 750</b> · Test file · Concept</span><nav><span>Proof</span><span>Drawing</span><span class="on">Finishes</span></nav></header>
+      <p class="eyebrow mono" style="color:var(--muted)">Sheet 3 of 3 · Finishes</p>
+      <div class="copy">
+        <h2 id="h3">The temperature you poured is the temperature <em>you drink.</em></h2>
+        <div class="finishes mono" role="group" aria-label="Finish">
+          <button aria-pressed="true" data-c="#A7AEB4" data-n="Raw Steel"><span class="t">06:00</span><span class="chip" style="background:#A7AEB4"></span><span class="nm">Raw Steel</span><span class="t">#A7AEB4</span></button>
+          <button aria-pressed="false" data-c="#2E3338" data-n="Graphite"><span class="t">06:00</span><span class="chip" style="background:#2E3338"></span><span class="nm">Graphite</span><span class="t">#2E3338</span></button>
+          <button aria-pressed="false" data-c="#DCE3E6" data-n="Frost"><span class="t">06:00</span><span class="chip" style="background:#DCE3E6"></span><span class="nm">Frost</span><span class="t">#DCE3E6</span></button>
+          <button aria-pressed="false" data-c="#1F3F8A" data-n="Layout Blue"><span class="t">06:00</span><span class="chip" style="background:#1F3F8A"></span><span class="nm">Layout Blue</span><span class="t">#1F3F8A</span></button>
+        </div>
+        <a class="cta mono" href="#" onclick="return false">Join the test list</a><span class="cta-note mono">Concept · nothing for sale</span>
+      </div>
+      <div class="readings mono"><span>Logged</span><span id="log">06:00</span><b id="logn">Finish set · Raw Steel</b></div>
+      <p class="foot mono">* Concept figures. The trace is idealised; a real bottle drifts slowly.</p>
+      <div class="axis mono" aria-hidden="true"></div>
+      <div class="tb mono">
+        <div><small>File</small>Datum 750 · Test file</div><div><small>Sheet</small>3 of 3 · Finishes</div><div><small>Status</small><span class="acc">Concept product</span></div>
+        <div><small>Part</small>Bottle, 750 ml</div><div><small>Finish</small><span id="tbf">Raw Steel</span></div><div><small>Scale</small>1 : 1 (stand-in)</div>
+      </div>
+    </div>
+  </section>
+
+  <div id="front" aria-hidden="true"><i></i></div>
+
+  <!-- THE BOTTLE (stand-in for the 3D model), drawn in millimetres, origin at the centre of its base -->
+  <div id="obj" aria-hidden="true"><div class="canvas">
+    <svg class="enter" viewBox="0 0 1440 900">
+      <defs>
+        <linearGradient id="sheen" x1="0" x2="1">
+          <stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset=".2" stop-color="#fff" stop-opacity=".45"/>
+          <stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/>
+        </linearGradient>
+        <clipPath id="ribclip"><rect x="-27" y="-242" width="54" height="44" rx="3"/></clipPath>
+      </defs>
+      <g id="bottle">
+        <!-- 6 foot pad -->
+        <g class="part" id="p5"><rect x="-33" y="-3" width="66" height="3" rx="1.5" fill="#2E3338"/></g>
+        <!-- 5 body + neck -->
+        <g class="part" id="p6">
+          <rect x="-22" y="-212" width="44" height="15" fill="#9AA3AB"/>
+          <g stroke="#5E656C" stroke-width=".8"><path d="M-22,-209 L22,-207 M-22,-205 L22,-203 M-22,-201 L22,-199"/></g>
+          <path id="body-fill" d="M-37.5,-170 L-37.5,-9 Q-37.5,-3 -31.5,-3 L31.5,-3 Q37.5,-3 37.5,-9 L37.5,-170 C37.5,-186 26,-190 24,-198 L-24,-198 C-26,-190 -37.5,-186 -37.5,-170 Z"/>
+          <path d="M-37.5,-170 L-37.5,-9 Q-37.5,-3 -31.5,-3 L31.5,-3 Q37.5,-3 37.5,-9 L37.5,-170 C37.5,-186 26,-190 24,-198 L-24,-198 C-26,-190 -37.5,-186 -37.5,-170 Z" fill="url(#sheen)"/>
+          <!-- section A–A: right half cut away on the drawing sheet -->
+          <g class="d2" id="section">
+            <path d="M0,-198 L24,-198 C26,-190 37.5,-186 37.5,-170 L37.5,-9 Q37.5,-3 31.5,-3 L0,-3 Z" fill="#17306B"/>
+            <g fill="none" stroke="#F2EEE4" stroke-width="1">
+              <path d="M24,-198 C26,-190 37.5,-186 37.5,-170 L37.5,-9 Q37.5,-3 31.5,-3 L0,-3"/>
+              <path d="M21,-198 C23,-188 34.5,-184 34.5,-170 L34.5,-11 Q34.5,-6.5 29,-6.5 L0,-6.5"/>
+            </g>
+            <path d="M0,-226 L0,8" stroke="#FF8F84" stroke-width=".6" stroke-dasharray="6 2 1.2 2"/>
+            <text x="5" y="-120" font-family="IBM Plex Mono" font-size="7.3" fill="#F2EEE4">A–A</text>
+          </g>
+        </g>
+        <!-- 4 gasket (hidden under the cap until it lifts) -->
+        <g class="part" id="p4"><rect x="-23.5" y="-210" width="47" height="4" rx="2" fill="#FF8F84"/></g>
+        <!-- 3 plug -->
+        <g class="part" id="p3"><path d="M-20,-236 L20,-236 L20,-210 L16,-200 L-16,-200 L-20,-210 Z" fill="#3B4148"/></g>
+        <!-- 2 cap shell, with grip ribs that index on each quarter-turn -->
+        <g class="part" id="p2">
+          <rect x="-27" y="-242" width="54" height="44" rx="3" fill="#2E3338"/>
+          <g clip-path="url(#ribclip)"><g id="ribs" stroke="#4A5057" stroke-width="1.4">
+            <path d="M-40,-238 L-40,-202 M-26,-238 L-26,-202 M-12,-238 L-12,-202 M2,-238 L2,-202 M16,-238 L16,-202 M30,-238 L30,-202 M44,-238 L44,-202"/>
+          </g></g>
+          <text class="d2 show" id="turns" x="-36" y="-217" text-anchor="end" font-family="IBM Plex Mono" font-size="7.6" letter-spacing=".4" fill="#F2EEE4">CAP · 3 TURNS</text>
+        </g>
+        <!-- 1 carry loop -->
+        <g class="part" id="p1"><path d="M-14,-242 C-14,-268 14,-268 14,-242" fill="none" stroke="#3A3F45" stroke-width="5" stroke-linecap="round"/></g>
+
+        <!-- drawing-sheet annotations (mm space, shown only on sheet 2) -->
+        <g font-family="IBM Plex Mono" font-size="7.6" letter-spacing=".4">
+          <g class="d2 bl" data-i="1"><path d="M16,-378 L86,-378" stroke="#F2EEE4" stroke-width=".7"/><circle cx="95" cy="-378" r="9" fill="none" stroke="#F2EEE4" stroke-width=".9"/><text x="95" y="-375.3" text-anchor="middle" fill="#F2EEE4">1</text></g>
+          <g class="d2 bl" data-i="2"><path d="M27,-330 L86,-330" stroke="#F2EEE4" stroke-width=".7"/><circle cx="95" cy="-330" r="9" fill="none" stroke="#F2EEE4" stroke-width=".9"/><text x="95" y="-327.3" text-anchor="middle" fill="#F2EEE4">2</text></g>
+          <g class="d2 bl" data-i="3"><path d="M20,-276 L86,-276" stroke="#F2EEE4" stroke-width=".7"/><circle cx="95" cy="-276" r="9" fill="none" stroke="#F2EEE4" stroke-width=".9"/><text x="95" y="-273.3" text-anchor="middle" fill="#F2EEE4">3</text></g>
+          <g class="d2 bl" data-i="4"><path d="M24,-230 L86,-230" stroke="#FF8F84" stroke-width=".7"/><circle cx="95" cy="-230" r="9" fill="none" stroke="#FF8F84" stroke-width=".9"/><text x="95" y="-227.3" text-anchor="middle" fill="#FF8F84">4</text></g>
+          <g class="d2 bl" data-i="6"><path d="M37.5,-100 L86,-100" stroke="#F2EEE4" stroke-width=".7"/><circle cx="95" cy="-100" r="9" fill="none" stroke="#F2EEE4" stroke-width=".9"/><text x="95" y="-97.3" text-anchor="middle" fill="#F2EEE4">5</text></g>
+          <g class="d2 bl" data-i="5"><path d="M33,12.5 L86,12.5" stroke="#F2EEE4" stroke-width=".7"/><circle cx="95" cy="12.5" r="9" fill="none" stroke="#F2EEE4" stroke-width=".9"/><text x="95" y="15.2" text-anchor="middle" fill="#F2EEE4">6</text></g>
+        </g>
+      </g>
+    </svg>
+  </div></div>
+
+</div>
+</div>
+
+<footer class="f mono">Concept site sketch · Datum 750 is a fictional product · figures are concept figures · nothing here is for sale</footer>
+
+<script>
+(function(){
+  const NS='http://www.w3.org/2000/svg', W=1440, DATUM=690;
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---- chart: shared by all three sheets (same seed = literally the same pen line) ----
+  function seeded(seed){let s=seed;return()=>{s=(s*16807)%2147483647;return s/2147483647-.5}}
+  function outsideT(h){ // concept day: 14 °C at 05:00, 31 °C at 14:00
+    if(h>=5&&h<=14) return 14+17*(1-Math.cos(Math.PI*(h-5)/9))/2;
+    const t=((h<5?h+24:h)-14)/15; return 31-17*(1-Math.cos(Math.PI*t))/2;
+  }
+  const yOf=T=>DATUM-(T-4)*12;
+  function line(fn,step,x0,x1){let d='';for(let x=x0;x<=x1;x+=step){d+=(d?'L':'M')+x.toFixed(1)+','+fn(x).toFixed(1)}return d}
+  let r=seeded(7); const outD=line(x=>yOf(outsideT(Math.max(0,x)/W*24))+r()*2.2,6,-10,W+10);
+  r=seeded(3); const penD=line(x=>DATUM+r()*1.6+Math.sin(x/37)*.6,4,4,W+10);
+  r=seeded(3); const penEnd=line(x=>DATUM+r()*1.6+Math.sin(x/37)*.6,4,4,1380);
+
+  document.querySelectorAll('svg.bg').forEach(svg=>{
+    const g=svg.querySelector('.grid');
+    if(g){for(let i=1;i<24;i++){const l=document.createElementNS(NS,'line');l.setAttribute('x1',i*60);l.setAttribute('x2',i*60);l.setAttribute('y1',72);l.setAttribute('y2',860);l.setAttribute('stroke','#DCD5C6');g.appendChild(l)}}
+    const o=svg.querySelector('.out'); if(o){o.setAttribute('d',outD);o.setAttribute('fill','none');o.setAttribute('stroke','#5C5A55');o.setAttribute('stroke-width','1.2');o.setAttribute('stroke-dasharray','2 5')}
+    const t=svg.querySelector('.trace');
+    if(t){t.setAttribute('d',t.classList.contains('trace3')?penEnd:penD);t.setAttribute('fill','none');t.setAttribute('stroke-width','2.2');t.setAttribute('stroke-linecap','round');
+      t.setAttribute('stroke',t.classList.contains('trace2')?'#FF8F84':'#B4281F');t.style.setProperty('--len',t.getTotalLength())}
+    const b=svg.querySelector('.blot'); if(b){b.setAttribute('cy',DATUM);b.setAttribute('fill','#B4281F')}
+  });
+  document.querySelectorAll('.axis').forEach(a=>{
+    for(let h=0;h<=24;h+=2){const s=document.createElement('span');s.textContent=h===24?'24 h':String(h).padStart(2,'0');
+      if(h===24){s.style.right='8px'}else{s.style.left=(h*60+(h===0?8:5))+'px'} a.appendChild(s)}
+  });
+
+  // entrance readings: tick with the pen, one chart hour per tick, then settle on the day's contrast
+  if(!reduce){
+    const oh=document.getElementById('r-oh'),ot=document.getElementById('r-ot'),ih=document.getElementById('r-ih');
+    let h=0; const iv=setInterval(()=>{h++; if(h>24){clearInterval(iv);oh.textContent='peak 14:00';ot.textContent='31.0 °C';ih.textContent='00–24 h';return}
+      const hh=String(h).padStart(2,'0')+':00'; oh.textContent=hh; ih.textContent=hh; ot.textContent=outsideT(h%24).toFixed(1)+' °C'},120);
+  }
+
+  // ---- layout: fixed 1440×900 drawing canvas scaled into the stage ----
+  const stage=document.getElementById('stage'), track=document.getElementById('track');
+  const s2=document.querySelector('.s2'), s3=document.querySelector('.s3'), front=document.getElementById('front');
+  const obj=document.getElementById('obj'), pv=document.getElementById('pv');
+  let k=1, left=0;
+  function fit(){const w=stage.clientWidth,h=stage.clientHeight;k=Math.min(w/1440,h/900);left=(w-1440*k)/2;stage.style.setProperty('--k',k);update()}
+
+  const clamp=v=>Math.max(0,Math.min(1,v));
+  const OFF={p1:-128,p2:-110,p3:-56,p4:-22,p5:14,p6:0}; // exploded offsets, mm along the axis
+  const ORDER=['p1','p2','p3','p4','p5'];               // separation order, one indexed step each
+  let maxShown=0, forced=null;
+
+  function wipe(el,cols){ // cols 0..24: the new sheet is laid one chart hour at a time
+    if(cols<=0){el.style.clipPath='inset(0 100% 0 0)';return null}
+    if(cols>=24){el.style.clipPath='none';return null}
+    const x=left+cols*60*k; el.style.clipPath='inset(0 '+(stage.clientWidth-x)+'px 0 0)'; return x;
+  }
+  function update(){
+    const max=track.offsetHeight-stage.clientHeight;
+    const p=forced!=null?forced:clamp((window.scrollY)/max);
+    pv.textContent='p '+p.toFixed(2);
+    // turn 1: proof -> drawing
+    let c1=Math.floor(clamp((p-.10)/.15)*24+1e-9), c2=Math.floor(clamp((p-.80)/.15)*24+1e-9);
+    if(reduce){c1=p>=.175?24:0;c2=p>=.875?24:0}
+    const f1=wipe(s2,c1), f2=wipe(s3,c2), fx=f2??f1;
+    front.style.display=fx==null?'none':'block'; if(fx!=null){front.style.left=fx+'px';front.querySelector('i').style.top=(stage.clientHeight/2+(DATUM-450)*k-4.5)+'px'}
+    // drawing-sheet state
+    const onDrawing=p>=.25&&p<.80;
+    obj.classList.toggle('small',p>=.27&&p<.79);
+    obj.classList.toggle('on2',onDrawing);
+    // a drawing shows the material, not the finish: sheet 2 always draws raw steel (also keeps a Layout Blue bottle off the blue sheet)
+    if(onDrawing) obj.style.setProperty('--finish','#A7AEB4'); else obj.style.removeProperty('--finish');
+    // indexed steps: 3 quarter-turns of the cap, then 5 separations
+    let n=Math.floor(clamp((p-.30)/.25)*8+1e-9);
+    if(p>=.70) n=8-Math.floor(clamp((p-.70)/.08)*8+1e-9);
+    document.getElementById('ribs').style.transform='translateX('+(Math.min(n,3)*7)+'px)';
+    document.getElementById('turns').textContent=n===0?'CAP · 3 TURNS':n<=3?'CAP · TURN '+n+' OF 3':'CAP · OFF';
+    const sep=Math.max(0,n-3);
+    ['p1','p2','p3','p4','p5','p6'].forEach(id=>{const i=ORDER.indexOf(id);const out=i>=0&&i<sep;
+      document.getElementById(id).style.transform='translateY('+(out?OFF[id]:0)+'px)'});
+    if(p<.30) maxShown=0; else if(p<.70) maxShown=Math.max(maxShown,sep);
+    const shown=i=>i===6?sep>=5:(i<=Math.max(maxShown,sep));
+    document.querySelectorAll('.bl').forEach(b=>b.classList.toggle('show',shown(+b.dataset.i)&&sep>0));
+    document.getElementById('section').classList.toggle('show',sep>=5);
+    document.querySelectorAll('.parts tr.row').forEach(t=>t.classList.toggle('on',shown(+t.dataset.i)&&(sep>0||p>=.55)));
+  }
+  addEventListener('scroll',update,{passive:true}); addEventListener('wheel',()=>{forced=null},{passive:true}); addEventListener('resize',fit);
+  document.querySelectorAll('.sketchbar button').forEach(b=>b.addEventListener('click',()=>{
+    forced=null; const max=track.offsetHeight-stage.clientHeight; scrollTo({top:+b.dataset.p*max,behavior:'instant'})}));
+
+  // finishes: one indexed step, logged with a timestamp like a reading
+  let minute=0;
+  document.querySelectorAll('.finishes button').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('.finishes button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    document.documentElement.style.setProperty('--finish',b.dataset.c);
+    minute+=1; const t='06:'+String(minute).padStart(2,'0');
+    b.querySelector('.t').textContent=t; document.getElementById('log').textContent=t;
+    document.getElementById('logn').textContent='Finish set · '+b.dataset.n; document.getElementById('tbf').textContent=b.dataset.n;
+  }));
+
+  // sketch helper: #p=0.6 opens at that point of the scroll (used for screenshots)
+  fit();
+  const m=location.hash.match(/p=([\d.]+)/);
+  if(m){document.querySelector('#obj svg').classList.remove('enter');
+    // screenshot mode: walk the state up to p so the steps accumulate as they would when scrolling
+    const target=+m[1]; for(let q=0;q<=target+1e-9;q+=.01){forced=Math.min(q,target);update()} forced=target;update()}
+  const cm=location.hash.match(/c=(\d)/); if(cm) document.querySelectorAll('.finishes button')[+cm[1]].click();
+})();
+</script>
+</body>
+</html>

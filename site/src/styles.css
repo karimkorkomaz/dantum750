@@ -1,0 +1,343 @@
+/* Datum 750 · D2 "In hand". Curves come from src/motion/curves.ts (set as --glide, --carry ... in main.tsx). */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+/* the document ends on the footer: nothing below it but its own colour (review 18, M7) */
+html { background: #5A2616; }
+body { margin: 0; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overscroll-behavior-y: none; }
+button { font: inherit; }
+.sr { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+
+.site {
+  --cream: #FFF1E4; --cream2: #F3D9C6; --cobalt: #2440B8; --ink: #2A130C; --ink2: #5A4632;
+  --m: 64px; --g: 24px; --col: calc((100vw - 2 * var(--m) - 11 * var(--g)) / 12);
+  --glide: cubic-bezier(0.16, 1, 0.3, 1);
+  color: var(--cream); background: #8A3C22;
+  font-family: 'Archivo Variable', system-ui, sans-serif; font-stretch: 100%;
+}
+.mono { font-family: 'JetBrains Mono', ui-monospace, monospace; letter-spacing: 0.02em; }
+.svh-probe { position: fixed; left: 0; top: 0; width: 1px; height: 100vh; height: 100svh; visibility: hidden; pointer-events: none; }
+:focus-visible { outline: 2px solid var(--cream); outline-offset: 4px; }
+
+/* ---- the stage: fixed, 100lvh, so the phone toolbar never resizes the canvas ---- */
+.stage { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; z-index: 0; touch-action: pan-y; }
+.stage canvas { display: block; }
+.site[data-over='cap'] .stage { cursor: none; }
+.site[data-over='body'] .stage { cursor: none; }
+.dusk { position: absolute; inset: 0; background: #4E2416; opacity: 1; transition: opacity 0.6s var(--glide); pointer-events: none; }
+.site.lit .dusk { opacity: 0; }
+.xfade { position: absolute; inset: 0; background: #8A3C22; opacity: 0; pointer-events: none; }
+.site.flash .xfade { animation: xfade 0.3s linear; }
+@keyframes xfade { 0% { opacity: 1; } 100% { opacity: 0; } }
+
+/* the cursor: a 28 px ring with an arc arrow (twist) or two side ticks (spin) */
+.cursor { position: fixed; left: -14px; top: -14px; z-index: 40; pointer-events: none; opacity: 0; transition: opacity 0.2s; }
+.cursor svg { display: block; fill: none; stroke: var(--cream); stroke-width: 1.5; stroke-linecap: round; }
+.cursor .twist, .cursor .spin { display: none; }
+.site[data-over='cap'] .cursor, .site[data-over='body'] .cursor { opacity: 1; }
+.site[data-over='cap'] .cursor .twist { display: inline; }
+.site[data-over='body'] .cursor .spin { display: inline; }
+.site.dragging .cursor .ring { stroke-width: 2.5; }
+@media (pointer: coarse) { .cursor { display: none; } }
+
+/* ---- nav ---- */
+.nav {
+  position: fixed; left: var(--m); right: var(--m); top: 0; height: 88px; z-index: 30;
+  display: flex; align-items: center; justify-content: space-between;
+  transition: transform 0.5s var(--glide); pointer-events: none;
+}
+.nav > * { pointer-events: auto; }
+.site.nav-hidden .nav { transform: translateY(-100%); }
+.word { color: var(--cream); text-decoration: none; font-stretch: 112%; font-weight: 700; font-size: 17px; letter-spacing: -0.01em; }
+.nav-r { display: flex; align-items: center; gap: 18px; }
+.concept { font-stretch: 112%; font-weight: 600; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--cream2); }
+.chip { width: 32px; height: 32px; border: 0; padding: 6px; background: none; cursor: pointer; border-radius: 50%; }
+.chip .sw, .disc .sw { display: block; width: 100%; height: 100%; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(42, 19, 12, 0.35); }
+.f-raw .sw { background: linear-gradient(#D3D6D8 0 50%, #A9AEB2 50% 100%) !important; }
+.pill {
+  border: 0; border-radius: 999px; background: var(--cobalt); color: var(--cream); cursor: pointer;
+  font-stretch: 112%; font-weight: 600; font-size: 13px; padding: 12px 20px; letter-spacing: 0.01em;
+}
+
+/* ---- sections ---- */
+.page { position: relative; z-index: 1; pointer-events: none; }
+.page a, .page button, .page [tabindex] { pointer-events: auto; }
+.sec { position: relative; }
+.hero { height: 100vh; height: 100svh; }
+.seal { height: 150vh; }
+.laid { height: 220vh; }
+.keeps { height: 150vh; }
+.finishes { height: 120vh; }
+.sticky { position: sticky; top: 0; height: 100vh; height: 100svh; }
+
+.h1 {
+  position: absolute; left: var(--m); top: 120px; margin: 0;
+  width: calc(5 * var(--col) + 4 * var(--g));
+  font-stretch: 125%; font-weight: 700; font-size: clamp(56px, min(8.4vw, 13.33svh), 120px);
+  line-height: 0.92; letter-spacing: -0.03em; color: var(--cream); outline: none;
+}
+.h1 .kicker {
+  display: block; height: calc(33.33svh - 120px);
+  font-stretch: 112%; font-weight: 600; font-size: 13px; line-height: 16px; letter-spacing: 0.08em; text-transform: uppercase;
+}
+.loading { opacity: 0; transition: opacity 0.3s; }
+.loading.show { opacity: 1; }
+.line { display: block; overflow: hidden; padding-bottom: 0.06em; margin-bottom: -0.06em; }
+.line.phone { display: none; }
+.line .inner { display: inline-block; transform: translateY(130%); transition: transform 1s var(--glide); }
+.site.h1-in .h1 .inner { transform: none; }
+.ui { opacity: 0; transform: translateY(10px); transition: opacity 0.8s var(--glide), transform 0.8s var(--glide); }
+.site.ui-in .ui { opacity: 1; transform: none; }
+.lede {
+  position: absolute; left: var(--m); top: 72.9svh; margin: 0; max-width: 32ch;
+  font-size: 19px; line-height: 1.5; color: var(--cream2); font-weight: 400;
+}
+
+.h2 { margin: 0; font-stretch: 125%; font-weight: 700; font-size: 72px; line-height: 0.94; letter-spacing: -0.03em; }
+.body { margin: 28px 0 0; font-size: 17px; line-height: 1.55; color: var(--cream2); max-width: 30ch; }
+.copy { position: absolute; left: var(--m); width: calc(5 * var(--col) + 4 * var(--g)); }
+.copy.mid { top: 50%; transform: translateY(-50%); width: calc(4 * var(--col) + 3 * var(--g)); }
+.copy.top { top: 120px; width: calc(4 * var(--col) + 3 * var(--g)); }
+
+/* keeps: the benefit in big type. It rises only once the camera has landed (.keeps-in, motion/curves.ts
+   KEEPS.figsAt), so the figures never sit over the parts while they fly home */
+.keeps .h2, .keeps .fig, .keeps .foot { opacity: 0; translate: 0 28px; transition: opacity 0.6s var(--glide), translate 1s var(--glide); }
+.keeps .fig:nth-child(1) { transition-delay: 0.08s; }
+.keeps .fig:nth-child(2) { transition-delay: 0.16s; }
+.keeps .foot { transition-delay: 0.3s; }
+.site.keeps-in .keeps .h2, .site.keeps-in .keeps .fig, .site.keeps-in .keeps .foot { opacity: 1; translate: 0 0; }
+.site.keeps-in .keeps .foot { opacity: var(--edge, 1); }
+.keeps-copy { position: absolute; left: var(--m); top: 50%; transform: translateY(-52%); width: calc(6 * var(--col) + 5 * var(--g)); }
+.h2.small { font-size: 32px; line-height: 1.05; letter-spacing: -0.02em; margin-bottom: 18px; }
+.figs { margin: 0; }
+.fig { display: flex; align-items: baseline; flex-direction: row-reverse; justify-content: flex-end; gap: 22px; }
+.fig .n { margin: 0; font-stretch: 125%; font-weight: 700; font-size: clamp(96px, min(11.1vw, 17.8svh), 160px); line-height: 0.9; letter-spacing: -0.04em; }
+.fig .star { font-size: 0.4em; vertical-align: 0.95em; margin-left: 0.04em; letter-spacing: 0; }
+.fig .q { font-stretch: 112%; font-weight: 650; font-size: 15px; letter-spacing: 0.08em; color: var(--cream2); }
+/* the footnote sits on the lit stone: stone ink, not cream (2.7:1; review 19 M4) */
+.keeps .foot { position: absolute; left: var(--m); bottom: 40px; margin: 0; font-size: 12px; line-height: 1.4; color: var(--ink); }
+
+/* finishes */
+.fin-h2 { position: absolute; left: var(--m); top: 120px; width: calc(4 * var(--col) + 3 * var(--g)); }
+/* the selector: under the bottle on desktop (see the desktop block after .fin-line), on the stone on phones */
+.site.dragging main, .site.dragging main * { pointer-events: none !important; } /* a drag crosses the control freely (review 23, R1) */
+/* the control waits for the bottle: on a slow load the type comes in at typeLatest, the control not before
+   the room is lit (review 23, nit) */
+.site:not(.lit) .turn { opacity: 0; visibility: hidden; }
+.picker { position: absolute; left: var(--m); top: calc(470 / 900 * 100svh); display: grid; justify-items: start; gap: 6px; color: var(--cream); max-width: 360px; --disc: 44px; --disc-gap: 18px; }
+/* it leaves with its section instead of sliding up over the bottle (review 19, S3) */
+.picker { opacity: 0; pointer-events: none; transition: opacity 0.25s; }
+/* hidden by opacity only, so the discs stay in the Tab order; a focused disc shows its picker and the page
+   scrolls to Finishes (review 23, R2) */
+.site[data-active='finishes'] .picker, .picker:focus-within { opacity: 1; pointer-events: auto; transition: opacity 0.4s var(--glide); }
+.discs { display: flex; gap: var(--disc-gap); margin-bottom: 8px; }
+.disc { width: var(--disc); height: var(--disc); padding: 0; border: 0; background: none; border-radius: 50%; cursor: pointer; position: relative; }
+.disc[aria-checked='true']::after { content: ''; position: absolute; inset: -5px; border-radius: 50%; border: 2px solid var(--cobalt); }
+.disc:focus-visible { outline: 2px solid var(--cream); outline-offset: 8px; }
+.fin-name { margin: 0; font-stretch: 112%; font-weight: 650; font-size: 15px; letter-spacing: 0.08em; text-transform: uppercase; }
+.fin-line { margin: 0; font-size: 15px; line-height: 1.45; color: var(--cream); }
+/* desktop: the selector back under the bottle (Karim, handoff 25). The bottle stands on the axis (50%) with
+   its front-bottom edge at ~82.4% of the height; its shadow runs from the base's front-left toward the
+   front-right, so the clear lit stone under the bottle is the wedge below-left of that edge. The disc row
+   ends --pk-dx left of the axis; the name and line share its left edge, flush-left like every other text
+   block (review 26). --pk-w is the row's width from the disc size, gap and count (--pk-n, set from
+   FINISH_SET in App.tsx). Stone ink on the lit stone, no scrim (review 18, M4). Phones keep their own
+   layout below. */
+@media (min-width: 768px) {
+  .picker {
+    --pk-w: calc(var(--pk-n, 4) * var(--disc) + (var(--pk-n, 4) - 1) * var(--disc-gap));
+    left: calc(50% - var(--pk-dx, 8px) - var(--pk-w)); right: auto; top: calc(var(--pk-y, 0.845) * 100svh);
+    justify-items: start; text-align: left; color: var(--ink); max-width: none; gap: 4px;
+  }
+  .discs { margin-bottom: 6px; }
+  .disc:focus-visible { outline-color: var(--ink); }
+  .fin-line { font-size: 14px; color: var(--ink); white-space: nowrap; }
+  /* it hangs just under the base, so as Finishes un-pins it fades over its first few px of rise (App.tsx
+     writes --pk-edge from FINISH.pickerExit) on top of the data-active gate; on the children, so the gate's
+     0.4 s transition doesn't lag the scroll. Keyboard focus always shows it (review 23, R2) */
+  .picker > * { opacity: var(--pk-edge, 1); }
+  .site .picker.gone { pointer-events: none; }
+  .picker:has(:focus-visible) > * { opacity: 1; }
+  .site .picker:has(:focus-visible) { pointer-events: auto; }
+}
+
+/* closing */
+.closing { height: calc(100svh - var(--foot-h, 120px)); min-height: 480px; }
+.closing-in { position: absolute; inset: 0; }
+.closing-line {
+  position: absolute; left: var(--m); bottom: calc(9svh + 100px); margin: 0; /* sits on the CTA block (86 px + 4) */
+  width: calc(5 * var(--col) + 4 * var(--g));
+  font-stretch: 125%; font-weight: 700; font-size: clamp(56px, min(8.4vw, 13.33svh), 120px); line-height: 0.92; letter-spacing: -0.03em;
+}
+.closing-line .inner { transform: none; }
+/* anchored to the stone, not the screen: the bottle stands 3svh above the section's foot and the stone's
+   back edge about 5svh above that, so the note always ends on the wall (1280x720 was 3.89:1; review 23) */
+.act { position: absolute; left: var(--m); bottom: calc(9svh + 10px); display: grid; justify-items: start; gap: 12px; }
+.cta {
+  position: relative; overflow: hidden;
+  height: 56px; padding: 0 30px; border: 0; border-radius: 999px; background: var(--cobalt); color: var(--cream);
+  font-stretch: 112%; font-weight: 600; font-size: 17px; cursor: pointer;
+}
+/* busy: still cobalt and cream (7.6:1); a 2 px cream line fills along the foot over the sequence */
+.cta[aria-disabled='true'] { cursor: default; }
+.cta-fill { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--cream); transform: scaleX(0); transform-origin: left; transition-property: transform; transition-timing-function: var(--carry); }
+.cta:not(.busy) .cta-fill { transition: none; }
+.cta.busy .cta-fill { transform: scaleX(1); }
+.note { margin: 0; font-size: 13px; color: var(--cream); }
+.panel {
+  position: absolute; right: var(--m); top: 120px; width: 340px; padding: 0; outline: none;
+  opacity: 0; transform: translateY(12px); transition: opacity 0.8s var(--glide), transform 0.8s var(--glide);
+}
+.panel.on { opacity: 1; transform: none; }
+.panel p { margin: 0 0 14px; font-size: 17px; line-height: 1.5; }
+.again { border: 0; background: none; color: var(--cream); padding: 0; cursor: pointer; font-weight: 600; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; }
+
+/* footer */
+.foot-bar {
+  min-height: 120px;
+  position: relative; z-index: 1; background: #5A2616; color: var(--cream);
+  display: grid; grid-template-columns: 2fr 1.4fr 1fr; gap: var(--g); padding: 36px var(--m) 40px; font-size: 13px; line-height: 1.5;
+}
+.foot-bar p { margin: 0; }
+
+/* ---- the overlay: labels, leaders, the loupe's rim and caption ---- */
+.overlay { position: fixed; left: 0; top: 0; width: 100%; height: 100lvh; z-index: 2; pointer-events: none; }
+.leaders { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.leader { fill: none; stroke: rgba(42, 19, 12, 0.7); stroke-width: 1; }
+.head { fill: var(--ink); }
+.lg { opacity: 0; transition: opacity 0.5s var(--glide); }
+.lg.on { opacity: 1; }
+.seal-g .leader { stroke: rgba(255, 241, 228, 0.8); }
+.seal-g .head { fill: var(--cream); }
+.loupe-g { opacity: 0; transition: opacity 0.6s var(--glide); }
+.site.loupe-on .loupe-g { opacity: 1; }
+.loupe-rim { fill: none; stroke: var(--ink); stroke-width: 1; }
+.labels { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; }
+.lab {
+  position: absolute; left: 0; top: 0; display: grid; gap: 3px; white-space: nowrap; color: var(--ink);
+  opacity: 0; transition: opacity 0.5s var(--glide), translate 0.5s var(--glide); translate: 0 6px;
+}
+.lab.on { opacity: 1; translate: 0 0; }
+.lab.side-above, .lab.side-below { text-align: center; justify-items: center; }
+.lab .name { font-stretch: 112%; font-weight: 650; font-size: 14px; letter-spacing: 0.06em; line-height: 18px; }
+.lab .mat { font-size: 12px; color: var(--ink); line-height: 15px; } /* stone ink, 12 px: 4.5:1 on the stone (review 19, M3) */
+.seal-lab { color: var(--cream); text-align: right; justify-items: end; }
+.seal-lab .mat { color: var(--cream2); }
+.loupe-cap { text-align: center; justify-items: center; }
+.site.loupe-on .loupe-cap { opacity: 1; translate: 0 0; transition-delay: 0.3s; }
+
+/* ---- the turn control (beside the cap; on phones, on the stone) ---- */
+.turn { position: fixed; left: 0; top: 0; z-index: 6; visibility: hidden; opacity: 0; transition: opacity 0.4s var(--glide), visibility 0s 0.4s; }
+.site.cap-ok .turn { visibility: visible; opacity: 1; transition: opacity 0.4s var(--glide); }
+.turn-btn {
+  display: flex; flex-direction: row-reverse; align-items: center; gap: 14px; background: none; border: 0; padding: 0; color: var(--cream);
+  cursor: pointer; text-align: right; border-radius: 999px;
+}
+.turn-btn svg { flex: none; transform: rotate(-90deg); }
+.turn-btn .track { fill: none; stroke: rgba(255, 241, 228, 0.35); stroke-width: 2; }
+.turn-btn .fill { fill: none; stroke: var(--cobalt); stroke-width: 5; stroke-linecap: butt; transition: stroke-dashoffset 0.5s var(--glide); }
+.turn-btn .txt { display: grid; gap: 2px; justify-items: end; }
+/* the control sits on the shaded wall left of the cap and the gasket label left of the ring: cream reads
+   there without scrims (review 18, M4) */
+.turn-btn .count { font-size: 13px; color: var(--cream); }
+.turn-btn .label { font-stretch: 112%; font-weight: 650; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; }
+.turn-btn .hint { font-size: 13px; color: var(--cream2); }
+
+.ld-grain {
+  position: fixed; inset: 0; pointer-events: none; z-index: 50;
+  opacity: 0.03; mix-blend-mode: overlay; background-size: 128px 128px;
+}
+@media (forced-colors: active) { .ld-grain { display: none; } }
+
+/* ================================================================ phones ================================ */
+@media (max-width: 767px) {
+  .site { --m: 20px; }
+  .nav { height: 52px; }
+  .word { font-size: 15px; }
+  .chip { display: none; }
+  .concept { display: none; }
+  .pill { padding: 8px 13px; font-size: 12px; }
+  .h1 { top: 64px; width: auto; right: var(--m); font-size: 60px; }
+  /* the concept label stays visible inside the h1 on phones (review 19, M7) */
+  .h1 .kicker { height: auto; font-size: 11px; line-height: 14px; letter-spacing: 0.07em; margin-bottom: 10px; }
+  .line.desk { display: none; }
+  .line.phone { display: block; }
+  /* the lede shows on phones (Whis, S13); the section bodies stay hidden */
+  .lede { top: 208px; right: var(--m); font-size: 15px; line-height: 1.4; max-width: 30ch; }
+  .turn { left: var(--m) !important; top: 612px !important; top: calc(612 / 664 * 100svh) !important; transform: none !important; }
+  .turn-btn svg { width: 38px; height: 38px; }
+  .turn-btn .hint { display: none; }
+  .turn-btn, .turn-btn .count { color: var(--ink); }
+  .turn-btn .track { stroke: rgba(42, 19, 12, 0.3); }
+  .turn-btn:focus-visible { outline-color: var(--ink); }
+  .turn-btn { flex-direction: row; text-align: left; }
+  .turn-btn .txt { grid-auto-flow: column; align-items: center; gap: 10px; justify-items: start; }
+  /* in the seal the close-up fills the phone: the control would sit on the steel, so the drag alone works there */
+  .site[data-active='seal'] .turn { visibility: hidden; opacity: 0; }
+  /* the control fades with the camera's first move off the hero (App.tsx writes --turn-fade; review 19, S4) */
+  .site.cap-ok .turn { opacity: var(--turn-fade, 1); transition: opacity 0.12s linear; }
+  /* the lede is there at first paint (it is the LCP element on phones); the kicker and h1 still rise with
+     the entrance (motion/curves.ts PHONE.ledeAtFirstPaint) */
+  .lede.now { opacity: 1; transform: none; transition: none; }
+
+  .h2 { font-size: 40px; }
+  .body { display: none; }
+  /* phones: each section's copy holds still and cross-fades at the boundaries, so it never moves across
+     the bottle (review 18, M2): out 0.25 s, in 0.4 s glide, keyed to the section on screen */
+  .picker { position: fixed; }
+  .seal .copy, .laid .copy, .keeps-copy, .keeps .foot, .fin-h2 { position: fixed; opacity: 0; visibility: hidden; transition: opacity var(--copy-out, 0.25s), visibility 0s var(--copy-out, 0.25s); }
+  .site[data-active='seal'] .seal .copy, .site[data-active='laid'] .laid .copy, .site[data-active='keeps'] .keeps-copy,
+  .site[data-active='keeps'] .keeps .foot, .site.fin-in .fin-h2 { opacity: 1; visibility: visible; transition: opacity var(--copy-in, 0.4s) var(--glide); }
+  /* Keeps -> Finishes follows the camera, not the section (motion/curves.ts PHONE; review 23): the Keeps copy
+     leaves as the camera moves off, the Finishes h2 and picker arrive once it has landed. A focused disc
+     always shows the picker, so keyboard focus is never invisible */
+  .site.keeps-out .keeps-copy, .site.keeps-out .keeps .foot { opacity: 0; visibility: hidden; transition: opacity var(--copy-out, 0.25s), visibility 0s var(--copy-out, 0.25s); }
+  .site[data-active='finishes']:not(.fin-in) .picker { opacity: 0; pointer-events: none; transition: opacity var(--copy-out, 0.25s); }
+  .site.fin-in .picker { transition: opacity var(--copy-in, 0.4s) var(--glide); }
+  .site[data-active] .picker:focus-within { opacity: 1; pointer-events: auto; transition: none; }
+  .copy.mid, .copy.top { top: 64px; transform: none; left: var(--m); right: var(--m); width: auto; }
+  .keeps-copy { top: 64px; transform: none; right: var(--m); width: auto; }
+  .h2.small { font-size: 20px; margin-bottom: 8px; }
+  .fig .n { font-size: 88px; }
+  .fig { gap: 14px; }
+  /* left of the bottle's shadow, two lines (review 19, S7) */
+  .keeps .foot { bottom: auto; top: calc(622 / 664 * 100svh); max-width: 215px; color: var(--ink); font-size: 13px; }
+  /* finishes at 390: the h2 64-180, the bottle 196-524, discs at 548, the name at 598, the line at 620 */
+  .fin-h2 { top: 64px; right: var(--m); width: auto; font-size: 36px; }
+  .picker { left: var(--m); right: var(--m); top: calc(548 / 664 * 100svh); gap: 0; color: var(--ink); max-width: 350px; }
+  .discs { gap: 14px; margin-bottom: 10px; }
+  .disc { width: 40px; height: 40px; }
+  .disc:focus-visible { outline-color: var(--ink); }
+  .fin-name { font-size: 13px; line-height: 20px; }
+  .fin-line { font-size: 13px; line-height: 1.35; color: var(--ink); }
+  /* closing at 390: a column (the line, the bottle's band, the CTA and note, then the panel); the bottle is
+     framed between the line and the CTA every frame (review 18, M3) */
+  /* the section stays one screen (its scroll progress and the camera windows depend on it), but the column
+     lives in its bottom (screen - footer): at the true scroll end the line, the bottle, the CTA and the note
+     are all on screen above the footer (review 23, R3) */
+  .closing { height: auto; min-height: 100svh; }
+  .closing-in { position: relative; display: flex; flex-direction: column; min-height: 100svh; padding: calc(var(--foot-h, 150px) + 40px) var(--m) 0; }
+  .closing-line { position: static; width: auto; font-size: 56px; }
+  .act { position: static; margin-top: auto; justify-items: stretch; gap: 10px; }
+  .cta { height: 52px; }
+  /* the footer's ground starts one line early: the note is a full-bleed strip in the footer colour, so it
+     never lands on the stone's shade at dusk (no pill; review 19, M2) */
+  .note { margin: 6px calc(-1 * var(--m)) 0; padding: 12px var(--m) 14px; background: #5A2616; color: var(--cream); }
+  .panel { position: static; width: auto; margin: 0 calc(-1 * var(--m)); padding: 4px var(--m) 16px; background: #5A2616; display: none; }
+  .panel.on { display: block; }
+  .foot-bar { grid-template-columns: 1fr; gap: 10px; padding: 28px var(--m) 36px; }
+  .lab, .lab.side-above, .lab.side-below { text-align: left; justify-items: start; white-space: normal; width: 118px; gap: 2px; }
+  .lab .name { font-size: 13px; line-height: 15px; letter-spacing: 0.04em; }
+  .lab .mat { font-size: 11px; line-height: 13px; letter-spacing: 0; }
+  .seal-lab { width: auto; }
+  /* the loupe's caption sits directly under it on the stone, in stone ink */
+  .loupe-cap { width: 160px; text-align: center; justify-items: center; }
+  .lab { transition-duration: 0.3s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .line .inner, .ui, .dusk, .lab, .lg, .panel, .loupe-g, .keeps .h2, .keeps .fig, .keeps .foot { transition-duration: 0.3s !important; }
+  .line .inner, .keeps .fig, .keeps .foot { transition-delay: 0s !important; }
+  .keeps .h2, .keeps .fig, .keeps .foot { translate: none !important; }
+}
